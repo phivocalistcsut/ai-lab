@@ -1,5 +1,7 @@
 # AI Lab
 
+**[Mở demo công khai trên GitHub Pages](https://phivocalistcsut.github.io/ai-lab/)**
+
 AI Lab là website tiếng Việt giúp sinh viên năm hai học Machine Learning, Deep Learning và chuẩn bị cho hướng nghiên cứu hoặc kỹ sư AI.
 
 - 6 học phần với 12 bài học, 12 bài tập và 24 câu trắc nghiệm.
