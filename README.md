@@ -1,6 +1,6 @@
 # AI Lab
 
-**[Mở demo công khai trên GitHub Pages](https://phivocalistcsut.github.io/ai-lab/)**
+**[Mở demo công khai trên GitHub Pages](https://phivocalistcsut.github.io/ai-lab/?release=71c33cf)**
 
 AI Lab là website tiếng Việt giúp sinh viên năm hai học Machine Learning, Deep Learning và chuẩn bị cho hướng nghiên cứu hoặc kỹ sư AI.
 
