@@ -67,6 +67,21 @@ svg { display: block; }
 kbd { margin-left: auto; padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; background: white; color: var(--quiet); font: inherit; font-size: .7rem; white-space: nowrap; }
 .icon-button { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--green-dark); }
 .icon-button:hover { background: var(--green-soft); }
+.account-button { display: flex; align-items: center; gap: 6px; min-height: 38px; max-width: 154px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--green-dark); font-size: .81rem; font-weight: 700; }
+.account-button:hover { background: var(--green-soft); }
+.account-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-button svg { flex: 0 0 18px; width: 18px; height: 18px; }
+.account-dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: white; color: var(--ink); box-shadow: 0 20px 64px #1d393544; }
+.account-dialog::backdrop { background: #182a2a55; }
+.account-dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 13px; }
+.account-dialog h2 { font-size: 1.35rem; }
+.account-dialog p { color: var(--muted); font-size: .9rem; }
+.account-dialog button + p, .account-dialog p + p { margin-top: 8px; }
+.account-dialog [data-auth-action] { margin-top: 15px; }
+.account-dialog [data-auth-action]:disabled { opacity: .66; }
+.account-dialog [data-account-user] { display: block; overflow-wrap: anywhere; }
+.account-dialog [data-account-email] { overflow-wrap: anywhere; margin-bottom: 9px; }
+.account-dialog [data-auth-status] { min-height: 1.5em; margin-top: 10px; }
 .menu-toggle { display: none; }
 .main { width: min(100%, 1510px); min-width: 0; flex: 1; margin-inline: auto; padding: 28px clamp(18px, 3vw, 45px) 50px; outline: none; }
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-inline: clamp(18px, 3vw, 45px); padding: 18px 0 24px; border-top: 1px solid var(--line); color: var(--quiet); font-size: .8rem; }
@@ -252,6 +267,8 @@ details p { margin-top: 9px !important; }
   .module-card { min-height: 145px; }
   .search-button { min-width: 38px; width: 38px; min-height: 38px; justify-content: center; padding: 0; }
   .search-button span, .search-button kbd { display: none; }
+  .account-button { width: 38px; justify-content: center; padding: 0; }
+  .account-button > span { display: none; }
   .topbar-left, .topbar-actions { gap: 7px; }
   .crumb { gap: 5px; }
   .crumb a, .crumb > .icon { display: none; }

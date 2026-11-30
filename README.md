@@ -8,6 +8,7 @@ AI Lab là website tiếng Việt giúp sinh viên năm hai học Machine Learni
 - 3 mô phỏng tương tác về hồi quy, ngưỡng phân loại và Gradient Descent.
 - 2 dự án cuối khóa về tái lập thí nghiệm và xây dựng API dự đoán.
 - 14 học liệu công khai có thể tìm theo chủ đề.
+- Đăng nhập Google tùy chọn trên demo. Bạn có thể mở bài học với tư cách khách.
 
 ## Chạy cục bộ
 
@@ -17,4 +18,4 @@ Từ thư mục chứa `index.html`, chạy lệnh sau với Python 3.
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Mở [AI Lab trên máy](http://127.0.0.1:8000) trong trình duyệt. Website dùng HTML, CSS và JavaScript. Trình duyệt lưu tiến độ học trên máy đang dùng.
+Mở [AI Lab trên máy](http://127.0.0.1:8000) trong trình duyệt. Website dùng HTML, CSS và JavaScript. Tiến độ được lưu theo hồ sơ học trên trình duyệt đang dùng. Để thử đăng nhập Google, hãy mở bản demo GitHub Pages.

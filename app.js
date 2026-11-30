@@ -96,16 +96,29 @@
   const lessonsIn = id => curriculum.filter(item => item.module === id);
   const normalize = search => search.normalize('NFD').toLocaleLowerCase('vi').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd').trim();
 
-  let persisted;
-  try { persisted = JSON.parse(localStorage.getItem(storeKey)); } catch { persisted = null; }
-  const state = {
-    completed: Array.isArray(persisted?.completed) ? persisted.completed : [],
-    answers: persisted?.answers ?? {},
-    projects: persisted?.projects ?? {},
-    lastLesson: persisted?.lastLesson ?? '',
-  };
+  const temporaryProgress = new Map();
+  const progressKeyFor = uid => uid ? `${storeKey}:${uid}` : storeKey;
+  function loadProgress(key) {
+    if (temporaryProgress.has(key)) return temporaryProgress.get(key);
+    let persisted;
+    try { persisted = JSON.parse(localStorage.getItem(key)); } catch { persisted = null; }
+    return {
+      completed: Array.isArray(persisted?.completed) ? persisted.completed : [],
+      answers: persisted?.answers ?? {},
+      projects: persisted?.projects ?? {},
+      lastLesson: persisted?.lastLesson ?? '',
+    };
+  }
+
+  let progressKey = progressKeyFor(window.AI_LAB_AUTH?.uid);
+  let state = loadProgress(progressKey);
   const save = () => {
-    try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch { /* Keep this session usable if storage is unavailable. */ }
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(state));
+      temporaryProgress.delete(progressKey);
+    } catch {
+      temporaryProgress.set(progressKey, state);
+    }
   };
   const completed = id => state.completed.includes(id);
   const lessonCount = () => curriculum.filter(item => completed(item.id)).length;
@@ -134,7 +147,8 @@
     topbar.innerHTML = `<div class="topbar-left"><button type="button" class="icon-button menu-toggle" data-menu aria-controls="sidebar" aria-expanded="false" aria-label="Mở điều hướng">${icon('menu')}</button>
       <div class="crumb">${title ? `<a href="${route(active)}">${label}</a>${icon('chevron')}` : icon(active === 'tien-do' ? 'chart' : nav.find(item => item.id === active)?.icon ?? 'home')}<strong>${html(title || label)}</strong></div></div>
       <div class="topbar-actions"><button type="button" class="search-button" data-search aria-label="Tìm bài học, tài liệu hoặc dự án">${icon('search')}<span>Tìm trong AI Lab</span><kbd>Ctrl K</kbd></button>
-      <a class="icon-button" href="#tien-do" aria-label="Tiến độ của bạn" title="Tiến độ của bạn">${icon('chart')}</a></div>`;
+      <a class="icon-button" href="#tien-do" aria-label="Tiến độ của bạn" title="Tiến độ của bạn">${icon('chart')}</a><div data-account hidden></div></div>`;
+    window.AI_LAB_AUTH?.mount(topbar.querySelector('[data-account]'));
   }
 
   function moduleCard(module) {
@@ -210,8 +224,10 @@
     const demo = { 'math-optimization': 'gradient', 'supervised-learning': 'regression', 'model-evaluation': 'threshold', 'pytorch-training': 'gradient' }[lesson.id];
     const example = lesson.example;
     const exercise = lesson.exercise;
-    state.lastLesson = lesson.id;
-    save();
+    if (!window.AI_LAB_AUTH?.loading) {
+      state.lastLesson = lesson.id;
+      save();
+    }
     main.innerHTML = pageHead(lesson.title, lesson.summary, tag(`${module.category} · ${lesson.minutes} phút`, module.tone)) +
       `<div class="article-layout"><article class="article-content">
       <section class="card body-card"><h2>Kiến thức chính</h2>${lesson.sections.map(item => `<h3>${html(item.title)}</h3><p>${html(item.text)}</p>`).join('')}</section>
@@ -335,7 +351,10 @@
     const next = resumeLesson();
     const correct = curriculum.reduce((total, lesson) => total + lesson.quiz.filter((question, i) => optionAnswer(lesson.id, i) === question.answer).length, 0);
     const questions = curriculum.reduce((total, lesson) => total + lesson.quiz.length, 0);
-    main.innerHTML = pageHead('Tiến độ của bạn', 'Theo dõi bài đã học, câu trả lời đúng và các bước dự án. Tiến độ tự lưu trên trình duyệt này.') +
+    const note = progressKey === storeKey
+      ? 'Tiến độ học với tư cách khách tự lưu trên trình duyệt này.'
+      : 'Tiến độ của tài khoản này tự lưu trên trình duyệt bạn đang dùng.';
+    main.innerHTML = pageHead('Tiến độ của bạn', `Theo dõi bài đã học, câu trả lời đúng và các bước dự án. ${note}`) +
       `<section class="card body-card"><h2>${lessonCount()} / ${curriculum.length} bài đã hoàn thành</h2>${progressBar(lessonCount(), curriculum.length)}<p>${correct} / ${questions} câu hỏi đang có đáp án đúng</p>${next ? `<div class="button-row section-inline">${button('Tiếp tục học', route('bai-hoc', next.id))}</div>` : ''}</section>
       <section class="section">${sectionHead('Theo học phần', '')}<div class="grid grid-three">${modules.map(module => {
         const lessons = lessonsIn(module.id);
@@ -467,5 +486,17 @@
     if (event.key === 'Escape' && sidebar.dataset.open === 'true') setMenu(false, true);
   });
   window.addEventListener('hashchange', () => render(true));
+  window.addEventListener('ailab-authchange', ({ detail }) => {
+    const key = progressKeyFor(detail.uid);
+    const { id, sub } = currentRoute();
+    if (key !== progressKey) {
+      progressKey = key;
+      state = loadProgress(progressKey);
+      render();
+    } else if (id === 'bai-hoc' && curriculum.some(item => item.id === sub)) {
+      state.lastLesson = sub;
+      save();
+    }
+  });
   render();
 })();
